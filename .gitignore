@@ -17,7 +17,10 @@ coverage/
 # Misc
 .DS_Store
 *.pem
+
+# IDE
 .idea/
+.vscode/
 
 # Debug
 npm-debug.log*
@@ -38,8 +41,11 @@ bun-debug.log*
 # Turborepo
 .turbo/
 
-# Lockfiles
-bun.lock
-
 # TypeScript
 *.tsbuildinfo
+
+# Apps
+apps/*/node_modules/
+apps/*/.next/
+apps/*/dist/
+apps/backend/.env
