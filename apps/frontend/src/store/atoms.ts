@@ -11,6 +11,10 @@ export const socketAtom = atom<WebSocket | null>(null);
 
 export const metricsBufferAtom = atom<Metric[]>([]);
 
+export const metricsLoadingAtom = atom<boolean>(true);
+
+export const metricsErrorAtom = atom<string | null>(null);
+
 export const chartDataAtom = atom((get) => {
   const buffer = get(metricsBufferAtom);
   return buffer.slice(-100);

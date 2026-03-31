@@ -1,7 +1,7 @@
 "use client";
 
 import { useAtomValue } from "jotai";
-import { useEffect, useState } from "react";
+import { useState, useRef, memo } from "react";
 import { metricsBufferAtom } from "@/store/atoms";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,26 +20,27 @@ const typeVariants: Record<LogEntry["type"], "secondary" | "destructive" | "defa
   SUCCESS: "default",
 };
 
-export function LiveLog() {
+const MAX_LOGS = 50;
+
+function LiveLogComponent() {
   const metrics = useAtomValue(metricsBufferAtom);
   const [logs, setLogs] = useState<LogEntry[]>([]);
+  const lastTimestampRef = useRef(0);
 
-  useEffect(() => {
-    if (metrics.length > 0) {
-      const latest = metrics[metrics.length - 1];
-      const newLog: LogEntry = {
-        id: `${latest.timestamp}-${Math.random()}`,
-        type: latest.cpuUsage > 80 ? "WARNING" : "INFO",
-        message:
-          latest.cpuUsage > 80
-            ? `High CPU usage: ${latest.cpuUsage.toFixed(1)}%`
-            : `Metric update | CPU: ${latest.cpuUsage.toFixed(1)}% RAM: ${latest.ramUsage.toFixed(1)}%`,
-        timestamp: latest.timestamp,
-      };
-
-      setLogs((prev) => [newLog, ...prev].slice(0, 50));
-    }
-  }, [metrics]);
+  const latestMetric = metrics[metrics.length - 1];
+  if (latestMetric && latestMetric.timestamp !== lastTimestampRef.current) {
+    lastTimestampRef.current = latestMetric.timestamp;
+    const newLog: LogEntry = {
+      id: `${latestMetric.timestamp}-${Math.random()}`,
+      type: latestMetric.cpuUsage > 80 ? "WARNING" : "INFO",
+      message:
+        latestMetric.cpuUsage > 80
+          ? `High CPU usage: ${latestMetric.cpuUsage.toFixed(1)}%`
+          : `Metric update | CPU: ${latestMetric.cpuUsage.toFixed(1)}% RAM: ${latestMetric.ramUsage.toFixed(1)}%`,
+      timestamp: latestMetric.timestamp,
+    };
+    setLogs((prev) => [newLog, ...prev].slice(0, MAX_LOGS));
+  }
 
   return (
     <Card>
@@ -68,3 +69,5 @@ export function LiveLog() {
     </Card>
   );
 }
+
+export const LiveLog = memo(LiveLogComponent);
