@@ -5,12 +5,16 @@ import { CpuChart, RamChart } from "@/components/metrics-chart";
 import { LiveLog } from "@/components/live-log";
 import { ConnectionStatus } from "@/components/connection-status";
 import { ThemeSwitcher } from "@/components/theme-switcher";
-import { useWebSocket, useInitialMetrics } from "@/hooks/use-websocket";
+import { WebSocketProvider } from "@/components/websocket-provider";
+import { useInitialMetrics } from "@/hooks/use-websocket";
+import { memo } from "react";
 
-function DashboardContent() {
-  useWebSocket();
+function InitialMetricsLoader() {
   useInitialMetrics();
+  return null;
+}
 
+const DashboardLayout = memo(function DashboardLayout() {
   return (
     <div className="min-h-screen p-6 space-y-6">
       <header className="flex items-center justify-between">
@@ -35,8 +39,13 @@ function DashboardContent() {
       </div>
     </div>
   );
-}
+});
 
 export default function Home() {
-  return <DashboardContent />;
+  return (
+    <WebSocketProvider>
+      <InitialMetricsLoader />
+      <DashboardLayout />
+    </WebSocketProvider>
+  );
 }

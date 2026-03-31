@@ -1,69 +1,122 @@
 "use client";
 
-import { Activity, Server, Zap, Clock } from "lucide-react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { latestCpuAtom, latestLatencyAtom, latestRamAtom, metricsCountAtom } from "@/store/atoms";
 import { useAtomValue } from "jotai";
-import { metricsBufferAtom } from "@/store/atoms";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Activity, Clock, Server, Zap } from "lucide-react";
+import { memo } from "react";
 
-function MetricCard({
-  icon: Icon,
+const ICONS = { Zap, Server, Activity, Clock };
+type IconKey = keyof typeof ICONS;
+
+function MetricCardShell({
+  icon,
   label,
-  value,
-  unit,
-}: {
-  icon: React.ElementType;
-  label: string;
-  value: number | null;
-  unit: string;
-}) {
+  children,
+}: { icon: IconKey; label: string; children: React.ReactNode }) {
+  const Icon = ICONS[icon];
   return (
     <Card>
       <CardHeader className="flex flex-row items-center gap-2 pb-2">
         <Icon className="h-4 w-4 text-muted-foreground" />
-        <span className="text-xs uppercase tracking-wider text-muted-foreground">
-          {label}
-        </span>
+        <span className="text-xs uppercase tracking-wider text-muted-foreground">{label}</span>
       </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold font-mono">
-          {value !== null ? value.toFixed(1) : "—"}
-          <span className="text-sm ml-1 text-muted-foreground">{unit}</span>
-        </div>
-      </CardContent>
+      <CardContent>{children}</CardContent>
     </Card>
   );
 }
 
-export function BentoGrid() {
-  const metrics = useAtomValue(metricsBufferAtom);
-  const latest = metrics[metrics.length - 1];
+const MetricValue = memo(
+  function MetricValue({ value }: { value: number | null }) {
+    return (
+      <div className="text-2xl font-bold font-mono">{value !== null ? value.toFixed(1) : "—"}</div>
+    );
+  },
+  (prev, next) => prev.value === next.value
+);
 
+function CpuValue() {
+  const value = useAtomValue(latestCpuAtom);
+  return <MetricValue value={value} />;
+}
+
+function RamValue() {
+  const value = useAtomValue(latestRamAtom);
+  return <MetricValue value={value} />;
+}
+
+function LatencyValue() {
+  const value = useAtomValue(latestLatencyAtom);
+  return <MetricValue value={value} />;
+}
+
+function CountValue() {
+  const value = useAtomValue(metricsCountAtom);
+  return <MetricValue value={value} />;
+}
+
+const CpuCard = memo(
+  function CpuCard() {
+    return (
+      <MetricCardShell icon="Zap" label="CPU Usage">
+        <div className="flex gap-1 items-baseline">
+          <CpuValue />
+          <span className="text-sm ml-1 text-muted-foreground">%</span>
+        </div>
+      </MetricCardShell>
+    );
+  },
+  () => true
+);
+
+const RamCard = memo(
+  function RamCard() {
+    return (
+      <MetricCardShell icon="Server" label="RAM Usage">
+        <div className="flex gap-1 items-baseline">
+          <RamValue />
+          <span className="text-sm ml-1 text-muted-foreground">%</span>
+        </div>
+      </MetricCardShell>
+    );
+  },
+  () => true
+);
+
+const LatencyCard = memo(
+  function LatencyCard() {
+    return (
+      <MetricCardShell icon="Activity" label="Latency">
+        <div className="flex gap-1 items-baseline">
+          <LatencyValue />
+          <span className="text-sm ml-1 text-muted-foreground">ms</span>
+        </div>
+      </MetricCardShell>
+    );
+  },
+  () => true
+);
+
+const CountCard = memo(
+  function CountCard() {
+    return (
+      <MetricCardShell icon="Clock" label="Data Points">
+        <CountValue />
+      </MetricCardShell>
+    );
+  },
+  () => true
+);
+
+const BentoGridInner = () => {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <MetricCard
-        icon={Zap}
-        label="CPU Usage"
-        value={latest?.cpuUsage ?? null}
-        unit="%"
-      />
-      <MetricCard
-        icon={Server}
-        label="RAM Usage"
-        value={latest?.ramUsage ?? null}
-        unit="%"
-      />
-      <MetricCard
-        icon={Activity}
-        label="Latency"
-        value={latest?.latency ?? null}
-        unit="ms"
-      />
-      <MetricCard
-        icon={Clock}
-        label="Data Points"
-        value={metrics.length}
-        unit=""
-      />
+      <CpuCard />
+      <RamCard />
+      <LatencyCard />
+      <CountCard />
     </div>
   );
-}
+};
+
+export const BentoGrid = memo(BentoGridInner);

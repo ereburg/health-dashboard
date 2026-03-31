@@ -1,6 +1,7 @@
 "use client";
 
 import { useAtomValue } from "jotai";
+import { memo, useMemo } from "react";
 import {
   LineChart,
   Line,
@@ -14,7 +15,6 @@ import { metricsBufferAtom, metricsLoadingAtom, metricsErrorAtom } from "@/store
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTheme } from "next-themes";
-import { useMemo } from "react";
 
 function useAxisColor() {
   const { theme } = useTheme();
@@ -47,7 +47,7 @@ function ChartError({ title, error }: { title: string; error: string }) {
   );
 }
 
-function MetricChart({
+function MetricChartInner({
   title,
   dataKey,
   color,
@@ -109,10 +109,21 @@ function MetricChart({
   );
 }
 
+const MetricChart = memo(MetricChartInner);
+
 export function CpuChart() {
   const metrics = useAtomValue(metricsBufferAtom);
   const loading = useAtomValue(metricsLoadingAtom);
   const error = useAtomValue(metricsErrorAtom);
+
+  const data = useMemo(
+    () =>
+      metrics.map((m) => ({
+        time: new Date(m.timestamp).toLocaleTimeString(),
+        value: Math.round(m.cpuUsage * 10) / 10,
+      })),
+    [metrics]
+  );
 
   if (loading) {
     return <ChartSkeleton title="CPU Usage" />;
@@ -121,11 +132,6 @@ export function CpuChart() {
   if (error) {
     return <ChartError title="CPU Usage" error={error} />;
   }
-
-  const data = metrics.map((m) => ({
-    time: new Date(m.timestamp).toLocaleTimeString(),
-    value: Math.round(m.cpuUsage * 10) / 10,
-  }));
 
   return <MetricChart title="CPU Usage" dataKey="cpu" color="#22c55e" data={data} />;
 }
@@ -136,6 +142,15 @@ export function RamChart() {
   const error = useAtomValue(metricsErrorAtom);
   const latest = metrics[metrics.length - 1];
 
+  const data = useMemo(
+    () =>
+      metrics.map((m) => ({
+        time: new Date(m.timestamp).toLocaleTimeString(),
+        value: Math.round(m.ramUsage * 10) / 10,
+      })),
+    [metrics]
+  );
+
   if (loading) {
     return <ChartSkeleton title="RAM Usage" />;
   }
@@ -143,11 +158,6 @@ export function RamChart() {
   if (error) {
     return <ChartError title="RAM Usage" error={error} />;
   }
-
-  const data = metrics.map((m) => ({
-    time: new Date(m.timestamp).toLocaleTimeString(),
-    value: Math.round(m.ramUsage * 10) / 10,
-  }));
 
   return (
     <MetricChart title="RAM Usage" dataKey="ram" color="#3b82f6" data={data}>

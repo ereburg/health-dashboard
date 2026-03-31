@@ -19,3 +19,22 @@ export const chartDataAtom = atom((get) => {
   const buffer = get(metricsBufferAtom);
   return buffer.slice(-100);
 });
+
+export const latestCpuAtom = atom((get) => {
+  const buffer = get(metricsBufferAtom);
+  return buffer[buffer.length - 1]?.cpuUsage ?? null;
+});
+
+export const latestRamAtom = atom((get) => {
+  const buffer = get(metricsBufferAtom);
+  return buffer[buffer.length - 1]?.ramUsage ?? null;
+});
+
+export const latestLatencyAtom = atom((get) => {
+  const buffer = get(metricsBufferAtom);
+  return buffer[buffer.length - 1]?.latency ?? null;
+});
+
+export const metricsCountAtom = atom((get) => {
+  return get(metricsBufferAtom).length;
+});
