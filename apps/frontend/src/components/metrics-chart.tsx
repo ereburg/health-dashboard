@@ -10,32 +10,63 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { metricsBufferAtom } from "@/store/atoms";
+import { metricsBufferAtom, metricsLoadingAtom, metricsErrorAtom } from "@/store/atoms";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useTheme } from "next-themes";
 import { useMemo } from "react";
 
-function MetricCard({
+function useAxisColor() {
+  const { theme } = useTheme();
+  return useMemo(() => (theme === "dark" ? "#9ca3af" : "#374151"), [theme]);
+}
+
+function ChartSkeleton({ title }: { title: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Skeleton className="h-[250px] w-full" />
+      </CardContent>
+    </Card>
+  );
+}
+
+function ChartError({ title, error }: { title: string; error: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="h-[250px] flex items-center justify-center text-destructive">
+        Error: {error}
+      </CardContent>
+    </Card>
+  );
+}
+
+function MetricChart({
   title,
   dataKey,
   color,
   data,
+  children,
 }: {
   title: string;
   dataKey: string;
   color: string;
   data: { time: string; value: number }[];
+  children?: React.ReactNode;
 }) {
-  const { theme } = useTheme();
-  
-  const axisColor = useMemo(() => {
-    return theme === "dark" ? "#9ca3af" : "#374151";
-  }, [theme]);
+  const axisColor = useAxisColor();
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle>{title}</CardTitle>
+        {children}
       </CardHeader>
       <CardContent>
         <div className="h-[250px] w-full">
@@ -52,6 +83,7 @@ function MetricCard({
                 stroke={axisColor}
                 tick={{ fontSize: 10, fill: axisColor }}
                 domain={[0, 100]}
+                tickFormatter={(v) => `${v}%`}
               />
               <Tooltip
                 contentStyle={{
@@ -60,6 +92,7 @@ function MetricCard({
                   borderRadius: "var(--radius)",
                   color: "hsl(var(--foreground))",
                 }}
+                formatter={(value) => [`${value}%`, "Usage"]}
               />
               <Line
                 type="monotone"
@@ -78,22 +111,64 @@ function MetricCard({
 
 export function CpuChart() {
   const metrics = useAtomValue(metricsBufferAtom);
+  const loading = useAtomValue(metricsLoadingAtom);
+  const error = useAtomValue(metricsErrorAtom);
+
+  console.log("CpuChart:", { loading, error, metricsLength: metrics.length });
+
+  if (loading) {
+    return <ChartSkeleton title="CPU Usage" />;
+  }
+
+  if (error) {
+    return <ChartError title="CPU Usage" error={error} />;
+  }
 
   const data = metrics.map((m) => ({
     time: new Date(m.timestamp).toLocaleTimeString(),
     value: Math.round(m.cpuUsage * 10) / 10,
   }));
 
-  return <MetricCard title="CPU Usage" dataKey="cpu" color="#22c55e" data={data} />;
+  return <MetricChart title="CPU Usage" dataKey="cpu" color="#22c55e" data={data} />;
 }
 
 export function RamChart() {
   const metrics = useAtomValue(metricsBufferAtom);
+  const loading = useAtomValue(metricsLoadingAtom);
+  const error = useAtomValue(metricsErrorAtom);
+  const latest = metrics[metrics.length - 1];
+
+  if (loading) {
+    return <ChartSkeleton title="RAM Usage" />;
+  }
+
+  if (error) {
+    return <ChartError title="RAM Usage" error={error} />;
+  }
 
   const data = metrics.map((m) => ({
     time: new Date(m.timestamp).toLocaleTimeString(),
     value: Math.round(m.ramUsage * 10) / 10,
   }));
 
-  return <MetricCard title="RAM Usage" dataKey="ram" color="#3b82f6" data={data} />;
+  return (
+    <MetricChart title="RAM Usage" dataKey="ram" color="#3b82f6" data={data}>
+      {latest && (
+        <div className="flex items-center gap-4 text-sm">
+          <div className="flex items-center gap-1.5">
+            <div className="size-2 rounded-full bg-emerald-500" />
+            <span className="text-muted-foreground">{latest.ramUsed} GB</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="size-2 rounded-full bg-blue-500" />
+            <span className="text-muted-foreground">{latest.ramTotal} GB</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="size-2 rounded-full bg-orange-500" />
+            <span className="text-muted-foreground">{latest.ramFree} GB free</span>
+          </div>
+        </div>
+      )}
+    </MetricChart>
+  );
 }

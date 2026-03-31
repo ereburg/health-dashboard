@@ -8,6 +8,7 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useWebSocket, useInitialMetrics } from "@/hooks/use-websocket";
 
 function DashboardContent() {
+  console.log("DashboardContent render");
   useWebSocket();
   useInitialMetrics();
 

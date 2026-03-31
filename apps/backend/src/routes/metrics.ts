@@ -20,6 +20,9 @@ async function measureLatency(): Promise<number> {
 export const MetricSchema = z.object({
   cpuUsage: z.number().min(0).max(100),
   ramUsage: z.number().min(0).max(100),
+  ramTotal: z.number(),
+  ramFree: z.number(),
+  ramUsed: z.number(),
   latency: z.number().min(0),
   timestamp: z.number().int(),
 });
@@ -54,6 +57,17 @@ function getRamUsage(): number {
   return Math.round((used / total) * 100 * 10) / 10;
 }
 
+function getRamDetails(): { total: number; free: number; used: number } {
+  const total = os.totalmem();
+  const free = os.freemem();
+  const used = total - free;
+  return {
+    total: Math.round(total / (1024 * 1024 * 1024) * 10) / 10,
+    free: Math.round(free / (1024 * 1024 * 1024) * 10) / 10,
+    used: Math.round(used / (1024 * 1024 * 1024) * 10) / 10,
+  };
+}
+
 let lastCpuTime = 0;
 let lastCpuIdle = 0;
 
@@ -85,9 +99,13 @@ function getCpuUsageSmooth(): number {
 }
 
 export async function generateMetric(): Promise<Metric> {
+  const ramDetails = getRamDetails();
   return {
     cpuUsage: getCpuUsageSmooth(),
     ramUsage: getRamUsage(),
+    ramTotal: ramDetails.total,
+    ramFree: ramDetails.free,
+    ramUsed: ramDetails.used,
     latency: await measureLatency(),
     timestamp: Date.now(),
   };
