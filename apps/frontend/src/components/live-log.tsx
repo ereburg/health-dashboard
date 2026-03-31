@@ -1,7 +1,7 @@
 "use client";
 
 import { useAtomValue } from "jotai";
-import { useState, useRef, memo } from "react";
+import { useState, useEffect, useRef, memo } from "react";
 import { metricsBufferAtom } from "@/store/atoms";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,11 +27,13 @@ function LiveLogComponent() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const lastTimestampRef = useRef(0);
 
-  const latestMetric = metrics[metrics.length - 1];
-  if (latestMetric && latestMetric.timestamp !== lastTimestampRef.current) {
+  useEffect(() => {
+    const latestMetric = metrics[metrics.length - 1];
+    if (!latestMetric || latestMetric.timestamp === lastTimestampRef.current) return;
+
     lastTimestampRef.current = latestMetric.timestamp;
     const newLog: LogEntry = {
-      id: `${latestMetric.timestamp}-${Math.random()}`,
+      id: String(latestMetric.timestamp),
       type: latestMetric.cpuUsage > 80 ? "WARNING" : "INFO",
       message:
         latestMetric.cpuUsage > 80
@@ -40,7 +42,7 @@ function LiveLogComponent() {
       timestamp: latestMetric.timestamp,
     };
     setLogs((prev) => [newLog, ...prev].slice(0, MAX_LOGS));
-  }
+  }, [metrics]);
 
   return (
     <Card>
@@ -54,13 +56,7 @@ function LiveLogComponent() {
           ) : (
             <div className="flex flex-col gap-2">
               {logs.map((log) => (
-                <div key={log.id} className="flex items-center gap-2 text-xs">
-                  <span className="text-muted-foreground shrink-0">
-                    {new Date(log.timestamp).toLocaleTimeString()}
-                  </span>
-                  <Badge variant={typeVariants[log.type]}>{log.type}</Badge>
-                  <span className="text-foreground truncate">{log.message}</span>
-                </div>
+                <LogItem key={log.id} log={log} />
               ))}
             </div>
           )}
@@ -69,5 +65,16 @@ function LiveLogComponent() {
     </Card>
   );
 }
+
+const LogItem = memo(function LogItem({ log }: { log: LogEntry }) {
+  const time = new Date(log.timestamp).toLocaleTimeString();
+  return (
+    <div className="flex items-center gap-2 text-xs">
+      <span className="text-muted-foreground shrink-0">{time}</span>
+      <Badge variant={typeVariants[log.type]}>{log.type}</Badge>
+      <span className="text-foreground truncate">{log.message}</span>
+    </div>
+  );
+});
 
 export const LiveLog = memo(LiveLogComponent);

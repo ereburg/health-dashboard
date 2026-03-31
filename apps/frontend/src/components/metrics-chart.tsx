@@ -114,8 +114,6 @@ export function CpuChart() {
   const loading = useAtomValue(metricsLoadingAtom);
   const error = useAtomValue(metricsErrorAtom);
 
-  console.log("CpuChart:", { loading, error, metricsLength: metrics.length });
-
   if (loading) {
     return <ChartSkeleton title="CPU Usage" />;
   }
