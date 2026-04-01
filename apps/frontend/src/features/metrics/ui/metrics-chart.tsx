@@ -13,8 +13,8 @@ import {
 } from "recharts";
 import { metricsBufferAtom, metricsLoadingAtom, metricsErrorAtom } from "@/entities/metrics";
 import type { Metric } from "@hd/shared/schemas";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import { Skeleton } from "@/shared/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@hd/ui";
+import { Skeleton } from "@hd/ui";
 import { useTheme } from "next-themes";
 
 function useAxisColor() {

@@ -4,7 +4,7 @@ import { useAtomValue } from "jotai";
 import { Wifi, WifiOff, AlertCircle } from "lucide-react";
 import { memo, useMemo } from "react";
 import { connectionStatusAtom, latencyAtom } from "@/entities/metrics";
-import { Card, CardContent } from "@/shared/ui/card";
+import { Card, CardContent } from "@hd/ui";
 
 const statusConfig = {
   connecting: { icon: Wifi, color: "text-yellow-500", label: "Connecting..." },

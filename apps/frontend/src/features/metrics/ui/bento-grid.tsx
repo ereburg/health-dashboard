@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader } from "@/shared/ui/card";
+import { Card, CardContent, CardHeader } from "@hd/ui";
 import { latestCpuAtom, latestLatencyAtom, latestRamAtom, metricsCountAtom } from "@/entities/metrics";
 import { useAtomValue } from "jotai";
 import { Activity, Clock, Server, Zap } from "lucide-react";

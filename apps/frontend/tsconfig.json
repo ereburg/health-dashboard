@@ -29,7 +29,9 @@
       "@/shared/*": ["./src/shared/*"],
       "@/widgets/*": ["./src/widgets/*"],
       "@hd/shared": ["../../packages/shared/src/index.ts"],
-      "@hd/shared/*": ["../../packages/shared/src/*"]
+      "@hd/shared/*": ["../../packages/shared/src/*"],
+      "@hd/ui": ["../../packages/ui/src/index.ts"],
+      "@hd/ui/*": ["../../packages/ui/src/*"]
     }
   },
   "include": [
