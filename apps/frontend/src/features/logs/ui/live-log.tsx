@@ -2,7 +2,7 @@
 
 import { useAtomValue } from "jotai";
 import { useState, useEffect, useRef, memo } from "react";
-import { metricsBufferAtom } from "@/entities/metrics";
+import { metricsBufferAtom, connectionStatusAtom, metricsErrorAtom } from "@/entities/metrics";
 import { Card, CardContent, CardHeader, CardTitle, Badge } from "@hd/ui";
 
 type LogEntry = {
@@ -36,6 +36,18 @@ const EmptyState = memo(function EmptyState() {
   return <div className="text-muted-foreground p-4">Waiting for data...</div>;
 });
 
+const ConnectingState = memo(function ConnectingState() {
+  return <div className="text-muted-foreground p-4">Connecting...</div>;
+});
+
+const DisconnectedState = memo(function DisconnectedState() {
+  return <div className="text-muted-foreground p-4">Connection lost. Reconnecting...</div>;
+});
+
+const ErrorState = memo(function ErrorState({ error }: { error: string }) {
+  return <div className="text-destructive p-4">Error: {error}</div>;
+});
+
 const LogList = memo(function LogList({ logs }: { logs: LogEntry[] }) {
   return (
     <div className="flex flex-col gap-2">
@@ -61,6 +73,8 @@ const LiveLogShell = memo(function LiveLogShell({ children }: { children: React.
 
 function LiveLogData() {
   const metrics = useAtomValue(metricsBufferAtom);
+  const connectionStatus = useAtomValue(connectionStatusAtom);
+  const metricsError = useAtomValue(metricsErrorAtom);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const lastTimestampRef = useRef(0);
 
@@ -80,6 +94,19 @@ function LiveLogData() {
     };
     setLogs((prev) => [newLog, ...prev].slice(0, MAX_LOGS));
   }, [metrics]);
+
+  if (connectionStatus === "connecting") return <ConnectingState />;
+  if (connectionStatus === "disconnected" && logs.length === 0) return <DisconnectedState />;
+  if (connectionStatus === "error" || metricsError) return <ErrorState error={metricsError ?? "Connection error"} />;
+
+  if (connectionStatus === "disconnected" && logs.length > 0) {
+    return (
+      <>
+        <DisconnectedState />
+        <LogList logs={logs} />
+      </>
+    );
+  }
 
   return logs.length === 0 ? <EmptyState /> : <LogList logs={logs} />;
 }
