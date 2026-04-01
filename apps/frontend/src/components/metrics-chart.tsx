@@ -50,10 +50,10 @@ function ChartError({ title, error }: { title: string; error: string }) {
 const ChartShell = memo(function ChartShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0">
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle>{title}</CardTitle>
       </CardHeader>
-      <CardContent>{children}</CardContent>
+      <CardContent className="pt-0">{children}</CardContent>
     </Card>
   );
 });
@@ -142,11 +142,7 @@ function CpuChartData() {
   if (loading) return <ChartSkeleton title="CPU Usage" />;
   if (error) return <ChartError title="CPU Usage" error={error} />;
 
-  return (
-    <ChartShell title="CPU Usage">
-      <ChartContent data={data} color="#22c55e" />
-    </ChartShell>
-  );
+  return <ChartContent data={data} color="#22c55e" />;
 }
 
 function RamChartData() {
@@ -168,12 +164,28 @@ function RamChartData() {
   if (error) return <ChartError title="RAM Usage" error={error} />;
 
   return (
-    <ChartShell title="RAM Usage">
+    <div className="flex flex-col gap-4">
       {latest && <RamInfo used={latest.ramUsed} total={latest.ramTotal} free={latest.ramFree} />}
       <ChartContent data={data} color="#3b82f6" />
+    </div>
+  );
+}
+
+function CpuChartWithShell() {
+  return (
+    <ChartShell title="CPU Usage">
+      <CpuChartData />
     </ChartShell>
   );
 }
 
-export const CpuChart = memo(CpuChartData);
-export const RamChart = memo(RamChartData);
+function RamChartWithShell() {
+  return (
+    <ChartShell title="RAM Usage">
+      <RamChartData />
+    </ChartShell>
+  );
+}
+
+export const CpuChart = memo(CpuChartWithShell);
+export const RamChart = memo(RamChartWithShell);
