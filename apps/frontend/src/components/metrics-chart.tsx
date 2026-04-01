@@ -47,71 +47,85 @@ function ChartError({ title, error }: { title: string; error: string }) {
   );
 }
 
-function MetricChartInner({
-  title,
-  dataKey,
-  color,
-  data,
-  children,
-}: {
-  title: string;
-  dataKey: string;
-  color: string;
-  data: { time: string; value: number }[];
-  children?: React.ReactNode;
-}) {
-  const axisColor = useAxisColor();
-
+const ChartShell = memo(function ChartShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <CardTitle>{title}</CardTitle>
-        {children}
       </CardHeader>
-      <CardContent>
-        <div className="h-[250px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-              <XAxis
-                dataKey="time"
-                stroke={axisColor}
-                tick={{ fontSize: 10, fill: axisColor }}
-                interval="preserveStartEnd"
-              />
-              <YAxis
-                stroke={axisColor}
-                tick={{ fontSize: 10, fill: axisColor }}
-                domain={[0, 100]}
-                tickFormatter={(v) => `${v}%`}
-              />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "hsl(var(--card))",
-                  border: "1px solid hsl(var(--border))",
-                  borderRadius: "var(--radius)",
-                  color: "hsl(var(--foreground))",
-                }}
-                formatter={(value) => [`${value}%`, "Usage"]}
-              />
-              <Line
-                type="monotone"
-                dataKey="value"
-                stroke={color}
-                strokeWidth={2}
-                dot={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </CardContent>
+      <CardContent>{children}</CardContent>
     </Card>
   );
-}
+});
 
-const MetricChart = memo(MetricChartInner);
+const ChartContent = memo(function ChartContent({
+  data,
+  color,
+}: {
+  data: { time: string; value: number }[];
+  color: string;
+}) {
+  const axisColor = useAxisColor();
 
-export function CpuChart() {
+  return (
+    <div className="h-[250px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={data}>
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+          <XAxis
+            dataKey="time"
+            stroke={axisColor}
+            tick={{ fontSize: 10, fill: axisColor }}
+            interval="preserveStartEnd"
+          />
+          <YAxis
+            stroke={axisColor}
+            tick={{ fontSize: 10, fill: axisColor }}
+            domain={[0, 100]}
+            tickFormatter={(v) => `${v}%`}
+          />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: "hsl(var(--card))",
+              border: "1px solid hsl(var(--border))",
+              borderRadius: "var(--radius)",
+              color: "hsl(var(--foreground))",
+            }}
+            formatter={(value) => [`${value}%`, "Usage"]}
+          />
+          <Line
+            type="monotone"
+            dataKey="value"
+            stroke={color}
+            strokeWidth={2}
+            dot={false}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}, (prev, next) => prev.data === next.data && prev.color === next.color);
+
+const RamInfo = memo(function RamInfo({ used, total, free }: { used: number; total: number; free: number }) {
+  return (
+    <div className="flex items-center gap-4 text-sm">
+      <div className="flex items-center gap-1.5">
+        <div className="size-2 rounded-full bg-emerald-500" />
+        <span className="text-muted-foreground">{used} GB</span>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <div className="size-2 rounded-full bg-blue-500" />
+        <span className="text-muted-foreground">{total} GB</span>
+      </div>
+      <div className="flex items-center gap-1.5">
+        <div className="size-2 rounded-full bg-orange-500" />
+        <span className="text-muted-foreground">{free} GB free</span>
+      </div>
+    </div>
+  );
+}, (prev, next) => prev.used === next.used && prev.total === next.total && prev.free === next.free);
+
+function CpuChartData() {
   const metrics = useAtomValue(metricsBufferAtom);
   const loading = useAtomValue(metricsLoadingAtom);
   const error = useAtomValue(metricsErrorAtom);
@@ -125,18 +139,17 @@ export function CpuChart() {
     [metrics]
   );
 
-  if (loading) {
-    return <ChartSkeleton title="CPU Usage" />;
-  }
+  if (loading) return <ChartSkeleton title="CPU Usage" />;
+  if (error) return <ChartError title="CPU Usage" error={error} />;
 
-  if (error) {
-    return <ChartError title="CPU Usage" error={error} />;
-  }
-
-  return <MetricChart title="CPU Usage" dataKey="cpu" color="#22c55e" data={data} />;
+  return (
+    <ChartShell title="CPU Usage">
+      <ChartContent data={data} color="#22c55e" />
+    </ChartShell>
+  );
 }
 
-export function RamChart() {
+function RamChartData() {
   const metrics = useAtomValue(metricsBufferAtom);
   const loading = useAtomValue(metricsLoadingAtom);
   const error = useAtomValue(metricsErrorAtom);
@@ -151,32 +164,16 @@ export function RamChart() {
     [metrics]
   );
 
-  if (loading) {
-    return <ChartSkeleton title="RAM Usage" />;
-  }
-
-  if (error) {
-    return <ChartError title="RAM Usage" error={error} />;
-  }
+  if (loading) return <ChartSkeleton title="RAM Usage" />;
+  if (error) return <ChartError title="RAM Usage" error={error} />;
 
   return (
-    <MetricChart title="RAM Usage" dataKey="ram" color="#3b82f6" data={data}>
-      {latest && (
-        <div className="flex items-center gap-4 text-sm">
-          <div className="flex items-center gap-1.5">
-            <div className="size-2 rounded-full bg-emerald-500" />
-            <span className="text-muted-foreground">{latest.ramUsed} GB</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="size-2 rounded-full bg-blue-500" />
-            <span className="text-muted-foreground">{latest.ramTotal} GB</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="size-2 rounded-full bg-orange-500" />
-            <span className="text-muted-foreground">{latest.ramFree} GB free</span>
-          </div>
-        </div>
-      )}
-    </MetricChart>
+    <ChartShell title="RAM Usage">
+      {latest && <RamInfo used={latest.ramUsed} total={latest.ramTotal} free={latest.ramFree} />}
+      <ChartContent data={data} color="#3b82f6" />
+    </ChartShell>
   );
 }
+
+export const CpuChart = memo(CpuChartData);
+export const RamChart = memo(RamChartData);
