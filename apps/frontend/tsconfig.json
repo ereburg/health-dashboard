@@ -31,7 +31,10 @@
       "@hd/shared": ["../../packages/shared/src/index.ts"],
       "@hd/shared/*": ["../../packages/shared/src/*"],
       "@hd/ui": ["../../packages/ui/src/index.ts"],
-      "@hd/ui/*": ["../../packages/ui/src/*"]
+      "@hd/ui/*": ["../../packages/ui/src/*"],
+      "@hd/ui/components/*": ["../../packages/ui/src/components/*"],
+      "@hd/ui/lib/*": ["../../packages/ui/src/lib/*"],
+      "@hd/ui/hooks/*": ["../../packages/ui/src/hooks/*"]
     }
   },
   "include": [

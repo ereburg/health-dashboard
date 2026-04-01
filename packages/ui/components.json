@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "apps/frontend/src/app/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "iconLibrary": "lucide",
+  "rtl": false,
+  "aliases": {
+    "components": "@hd/ui/components",
+    "utils": "@hd/ui/lib/utils",
+    "ui": "@hd/ui/components",
+    "lib": "@hd/ui/lib",
+    "hooks": "@hd/ui/hooks"
+  },
+  "menuColor": "default",
+  "menuAccent": "subtle",
+  "registries": [
+    {
+      "name": "@hd/ui",
+      "prefix": "@hd/ui",
+      "url": "https://raw.githubusercontent.com/kitsarstvo/ui/main/registry"
+    }
+  ]
+}
