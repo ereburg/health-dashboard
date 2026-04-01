@@ -1,7 +1,7 @@
 "use client";
 
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { latestCpuAtom, latestLatencyAtom, latestRamAtom, metricsCountAtom } from "@/store/atoms";
+import { Card, CardContent, CardHeader } from "@/shared/ui/card";
+import { latestCpuAtom, latestLatencyAtom, latestRamAtom, metricsCountAtom } from "@/entities/metrics";
 import { useAtomValue } from "jotai";
 import { Activity, Clock, Server, Zap } from "lucide-react";
 import { memo } from "react";

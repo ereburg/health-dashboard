@@ -2,9 +2,9 @@
 
 import { useAtomValue } from "jotai";
 import { useState, useEffect, useRef, memo } from "react";
-import { metricsBufferAtom } from "@/store/atoms";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { metricsBufferAtom } from "@/entities/metrics";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Badge } from "@/shared/ui/badge";
 
 type LogEntry = {
   id: string;

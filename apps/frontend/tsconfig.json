@@ -23,15 +23,13 @@
       }
     ],
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "@hd/shared": [
-        "../../packages/shared/src/index.ts"
-      ],
-      "@hd/shared/*": [
-        "../../packages/shared/src/*"
-      ]
+      "@/*": ["./src/*"],
+      "@/entities/*": ["./src/entities/*"],
+      "@/features/*": ["./src/features/*"],
+      "@/shared/*": ["./src/shared/*"],
+      "@/widgets/*": ["./src/widgets/*"],
+      "@hd/shared": ["../../packages/shared/src/index.ts"],
+      "@hd/shared/*": ["../../packages/shared/src/*"]
     }
   },
   "include": [

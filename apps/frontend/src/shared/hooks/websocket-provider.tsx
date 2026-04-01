@@ -1,6 +1,6 @@
 "use client";
 
-import { useWebSocket } from "@/hooks/use-websocket";
+import { useWebSocket } from "./use-websocket";
 
 export function WebSocketProvider({ children }: { children: React.ReactNode }) {
   useWebSocket();

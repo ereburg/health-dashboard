@@ -11,9 +11,10 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { metricsBufferAtom, metricsLoadingAtom, metricsErrorAtom } from "@/store/atoms";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { metricsBufferAtom, metricsLoadingAtom, metricsErrorAtom } from "@/entities/metrics";
+import type { Metric } from "@hd/shared/schemas";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+import { Skeleton } from "@/shared/ui/skeleton";
 import { useTheme } from "next-themes";
 
 function useAxisColor() {
@@ -132,7 +133,7 @@ function CpuChartData() {
 
   const data = useMemo(
     () =>
-      metrics.map((m) => ({
+      metrics.map((m: Metric) => ({
         time: new Date(m.timestamp).toLocaleTimeString(),
         value: Math.round(m.cpuUsage * 10) / 10,
       })),
@@ -153,7 +154,7 @@ function RamChartData() {
 
   const data = useMemo(
     () =>
-      metrics.map((m) => ({
+      metrics.map((m: Metric) => ({
         time: new Date(m.timestamp).toLocaleTimeString(),
         value: Math.round(m.ramUsage * 10) / 10,
       })),

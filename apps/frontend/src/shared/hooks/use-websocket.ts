@@ -10,7 +10,7 @@ import {
   metricsBufferAtom,
   metricsLoadingAtom,
   metricsErrorAtom,
-} from "@/store/atoms";
+} from "@/entities/metrics";
 import type { Metric } from "@hd/shared/schemas";
 
 const WS_URL = "ws://localhost:3001";
@@ -102,7 +102,7 @@ export function useWebSocket() {
             if (data.data && typeof data.data === "object") {
               const metric = data.data as Metric;
               if (metric.cpuUsage !== undefined) {
-                setBuffer((prev) => {
+                setBuffer((prev: Metric[]) => {
                   const next = [...prev, metric];
                   if (next.length > MAX_POINTS) {
                     return next.slice(-MAX_POINTS);
